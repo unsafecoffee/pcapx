@@ -1,0 +1,14 @@
+/target/
+/.tools/
+/.venv/
+*.pcap
+*.pcap[0-9]*
+*.pcapng[0-9]*
+*.pcapng
+*.pcapx
+*.pcapx.tmp*
+__pycache__/
+.DS_Store
+/dist/
+/pcapx
+/.ruff_cache/

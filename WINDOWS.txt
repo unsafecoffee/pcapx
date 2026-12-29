@@ -1,0 +1,55 @@
+pcapx 0.6.0   Windows x64 便携版
+================================
+
+适用于 Windows 10 / 11 的 64 位 x86 电脑。请先把 ZIP 完整解压到普通文件夹。
+双击 pcapx.exe 即可打开中文菜单，不需要安装、管理员权限、Wireshark、Npcap、
+Python 或 Rust。程序只分析本地文件，不联网，不安装服务，不修改系统设置。
+程序没有代码签名。如内网限制未签名程序，请按单位规定交由 IT 审核。
+
+一分钟试用
+----------
+
+文件夹里的 samples 包含两份合成抓包。可以在资源管理器里复制文件路径，
+粘贴到菜单窗口，路径两端有双引号也可以。输完每项按回车。
+
+  1  逐包快搜       选 client.pcap，输入 12:34:56:78，应看到 matches=0。
+  2  重组搜索       用同一文件和内容，应看到 matches=1，原始帧号是 4、5。
+  3  查看 TCP 连接  选 client.pcap，应看到 stream=0。
+  4  重组检查与导出 选 server.pcapng，连接编号输入 0，导出目录留空，
+                    应看到 GAP [108,110)，即区间内有 2 字节未观察到。
+  5  双端比对       左边选 client.pcap，右边选 server.pcapng。
+                    应看到 matched=18、left_only=2、right_only=0、different=0。
+  0  退出
+
+为什么第一步找不到？标记被分在两个 TCP 段里。第二步重组后就能找到。
+两端比对时，右侧第 6 帧的 ACK 覆盖了缺口。单侧可见不能直接判定为网络丢包。
+stream 编号从 0 开始，帧号从 1 开始。A 和 B 按地址、端口排序。
+在搜索栏也可以输入 u32:0x12345678、u64:123456789 或 text:hello。
+整数默认同时检查大小端，直接输入十六进制则按给出的字节顺序搜索。
+
+常用命令
+--------
+
+在解压目录打开 PowerShell。下列命令可以直接复制。
+
+  .\pcapx.exe --help
+  .\pcapx.exe search ".\samples\client.pcap" --raw --hex "12:34:56:78"
+  .\pcapx.exe search ".\samples\client.pcap" --u32 0x12345678 --no-cache
+  .\pcapx.exe reassemble ".\samples\server.pcapng" --stream 0 --no-cache
+  .\pcapx.exe diff ".\samples\client.pcap" ".\samples\server.pcapng" --no-cache
+
+经常查大文件时，可保留索引。以下命令把索引统一放在解压目录的 cache 子目录。
+
+  .\pcapx.exe search "D:\抓包\客户端.pcap" --u32 0x12345678 --cache-dir ".\cache"
+  .\pcapx.exe diff "D:\抓包\客户端.pcap" "D:\抓包\服务端.pcapng" --cache-dir ".\cache"
+
+批量搜索用 --patterns ids.txt --count。每行一个模式，文件保存为 UTF-8。
+默认只列 100 条命中，仍统计全部。--json 输出逐行 JSON。更多参数见各命令 --help。
+
+文件与清理
+----------
+
+菜单使用系统临时目录，正常完成后不留下索引。逐包快搜不建索引。
+命令行默认在抓包旁保存 .pcapx 索引，--no-cache 改为只使用临时目录。
+抓包需停止写入。索引过期时可加 --rebuild 重建。导出文件包含原始业务数据。
+退出后可直接删除程序文件夹。命令行生成的索引和自行导出的文件按需单独清理。
